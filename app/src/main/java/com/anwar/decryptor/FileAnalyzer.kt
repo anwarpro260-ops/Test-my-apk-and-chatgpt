@@ -23,6 +23,9 @@ object FileAnalyzer {
         val out = StringBuilder()
         out.append("الحجم: ${data.size} bytes\n")
         out.append("Entropy: ${"%.3f".format(entropy(data))} / 8 bits per byte\n")
+        out.append("Chi-square (uniform bytes): ${"%.2f".format(chiSquareUniform(data))}\\n")
+        out.append("Index of coincidence: ${"%.5f".format(indexOfCoincidence(data))}\\n")
+        out.append("Serial correlation: ${"%.4f".format(serialCorrelation(data))}\\n")
         val sig = signatures.firstOrNull { startsWith(data, it.bytes) }
         out.append("التوقيع: ${sig?.name ?: "غير معروف"}\n")
         out.append("التفسير: ")
@@ -62,6 +65,38 @@ object FileAnalyzer {
             val p = c / n
             -p * (ln(p) / ln(2.0))
         }
+    }
+
+    private fun chiSquareUniform(data: ByteArray): Double {
+        val counts = IntArray(256)
+        data.forEach { counts[it.toInt() and 255]++ }
+        val expected = data.size / 256.0
+        return counts.sumOf { (it - expected) * (it - expected) / expected }
+    }
+
+    private fun indexOfCoincidence(data: ByteArray): Double {
+        if (data.size < 2) return 0.0
+        val counts = LongArray(256)
+        data.forEach { counts[it.toInt() and 255]++ }
+        val n = data.size.toDouble()
+        return counts.sumOf { it.toDouble() * (it - 1).coerceAtLeast(0) } / (n * (n - 1))
+    }
+
+    private fun serialCorrelation(data: ByteArray): Double {
+        if (data.size < 3) return 0.0
+        val mean = data.map { (it.toInt() and 255).toDouble() }.average()
+        var numerator = 0.0
+        var left = 0.0
+        var right = 0.0
+        for (i in 0 until data.lastIndex) {
+            val a = (data[i].toInt() and 255) - mean
+            val b = (data[i + 1].toInt() and 255) - mean
+            numerator += a * b
+            left += a * a
+            right += b * b
+        }
+        val denominator = kotlin.math.sqrt(left * right)
+        return if (denominator == 0.0) 0.0 else numerator / denominator
     }
 
     private fun startsWith(data: ByteArray, magic: ByteArray): Boolean =
