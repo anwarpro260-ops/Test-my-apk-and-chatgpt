@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#ffffff">
+  <title>AETHER — by COMMUNITY ONE</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="brand">
+      <div class="brand-mark">A</div>
+      <div>
+        <h1>AETHER</h1>
+        <p>by COMMUNITY ONE</p>
+      </div>
+    </header>
+
+    <section id="welcome-screen" class="panel">
+      <span class="eyebrow">YOUR COMMUNITY, CONNECTED</span>
+      <h2>Welcome to AETHER</h2>
+      <p class="muted">Connect, play and share with your community.</p>
+      <div class="actions">
+        <button id="show-signup" class="button button-primary">Create Account</button>
+        <button id="show-login" class="button button-secondary">Log In</button>
+      </div>
+    </section>
+
+    <section id="signup-screen" class="panel hidden">
+      <button class="back-button" data-back>← Back</button>
+      <span class="eyebrow">JOIN AETHER</span>
+      <h2>Create your account</h2>
+      <p class="muted">Choose a username and create a password.</p>
+      <form id="signup-form" class="form">
+        <label for="signup-username">Username</label>
+        <input id="signup-username" name="username" autocomplete="username" minlength="3" maxlength="20" placeholder="Choose a username" required>
+        <label for="signup-password">Password</label>
+        <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="6" placeholder="Create a password" required>
+        <label for="signup-confirm">Confirm password</label>
+        <input id="signup-confirm" name="confirmPassword" type="password" autocomplete="new-password" minlength="6" placeholder="Enter the password again" required>
+        <p id="signup-message" class="message" role="status"></p>
+        <button class="button button-primary" type="submit">Create Account</button>
+      </form>
+      <p class="switch-line">Already a member? <button class="text-button" id="signup-to-login">Log in</button></p>
+    </section>
+
+    <section id="login-screen" class="panel hidden">
+      <button class="back-button" data-back>← Back</button>
+      <span class="eyebrow">WELCOME BACK</span>
+      <h2>Log in to AETHER</h2>
+      <p class="muted">Enter the username and password you registered with.</p>
+      <form id="login-form" class="form">
+        <label for="login-username">Username</label>
+        <input id="login-username" name="username" autocomplete="username" placeholder="Your username" required>
+        <label for="login-password">Password</label>
+        <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Your password" required>
+        <p id="login-message" class="message" role="status"></p>
+        <button class="button button-primary" type="submit">Log In</button>
+      </form>
+      <p class="switch-line">New to AETHER? <button class="text-button" id="login-to-signup">Create an account</button></p>
+    </section>
+
+    <section id="home-screen" class="panel hidden">
+      <span class="eyebrow">AETHER COMMUNITY</span>
+      <h2>Welcome, <span id="home-username">Member</span></h2>
+      <p class="muted">Your account is active. The next step is connecting profiles, private messages and multiplayer rooms.</p>
+      <div class="home-tile">
+        <strong>Private Messages</strong>
+        <span>Coming in the next development step</span>
+      </div>
+      <div class="home-tile">
+        <strong>Multiplayer Games</strong>
+        <span>Coming in the next development step</span>
+      </div>
+      <button id="logout-button" class="button button-secondary">Log Out</button>
+    </section>
+
+    <footer>© COMMUNITY ONE · AETHER</footer>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
