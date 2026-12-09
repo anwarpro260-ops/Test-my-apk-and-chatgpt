@@ -23,9 +23,9 @@ object FileAnalyzer {
         val out = StringBuilder()
         out.append("الحجم: ${data.size} bytes\n")
         out.append("Entropy: ${"%.3f".format(entropy(data))} / 8 bits per byte\n")
-        out.append("Chi-square (uniform bytes): ${"%.2f".format(chiSquareUniform(data))}\\n")
-        out.append("Index of coincidence: ${"%.5f".format(indexOfCoincidence(data))}\\n")
-        out.append("Serial correlation: ${"%.4f".format(serialCorrelation(data))}\\n")
+        out.append("Chi-square (uniform bytes): ${"%.2f".format(chiSquareUniform(data))}\n")
+        out.append("Index of coincidence: ${"%.5f".format(indexOfCoincidence(data))}\n")
+        out.append("Serial correlation: ${"%.4f".format(serialCorrelation(data))}\n")
         val sig = signatures.firstOrNull { startsWith(data, it.bytes) }
         out.append("التوقيع: ${sig?.name ?: "غير معروف"}\n")
         out.append("التفسير: ")
