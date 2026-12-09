@@ -1,26 +1,18 @@
 # AETHER — by COMMUNITY ONE
 
-First web starter for public member registration and username/password login.
+Private testing build.
 
-## Included
-- Welcome screen with Create Account and Log In.
-- Registration with username, password, and confirm password.
-- After registration, the user is signed out and returned to the login screen.
-- Login with the same username and password.
-- Authenticated home screen and logout.
-- Firebase Authentication using the project's Firebase Web SDK 13.4.0.
+## Currently implemented
+- Firebase Authentication account creation and username/password login.
+- Feed post creation (local browser storage).
+- Demo friends list and local demo conversations.
+- Local two-player Tic-Tac-Toe.
+- Profile summary and logout.
 
-## Firebase setup
-1. Open Firebase Console for project `community-one-cd3cc`.
-2. Go to Authentication → Sign-in method.
-3. Enable Email/Password.
-4. Open `firebase-config.js` and replace `YOUR_FIREBASE_WEB_API_KEY` with the project's Web API key.
-5. Serve this folder using a local web server or deploy it to a supported hosting service. Do not open `index.html` as a file URL.
+## Temporary mode limitation
+Feed, friends, and messages are stored in the current browser/device only. They do not sync between phones or accounts. This is a temporary demo, not live social networking. Real-time chat, friend requests, multiplayer rooms, online presence, and voice calls need the Firebase Realtime Database URL, validated database rules, and WebRTC signaling for voice. Voice is intentionally not shown as active.
 
-## Username-only login note
-To support the requested username + password form without asking for an email, the app maps each normalized username to an internal synthetic email at `aether.one` for Firebase Authentication. This is not a real mailbox, so password recovery by email is not available in this first version. Add a verified email or another recovery method before a public launch.
+## Authentication
+Email/Password must be enabled in Firebase Authentication. Usernames are mapped internally to synthetic addresses at aether.one; these are not real mailboxes and cannot receive password-reset emails. Serve the app over HTTP(S), not file://.
 
-## Current scope
-This starter implements authentication only. Private messages, online presence, profiles in Realtime Database, and multiplayer rooms are not connected yet. They will be added after the Realtime Database URL and data structure are confirmed and tested.
-
-Never add Firebase Admin SDK service-account credentials to this client-side repository.
+Do not use real private conversations or sensitive passwords in this test build.
