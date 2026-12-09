@@ -17,6 +17,7 @@
   document.getElementById("signup-to-login")?.addEventListener("click",()=>show("login-screen"));
   document.getElementById("login-to-signup")?.addEventListener("click",()=>show("signup-screen"));
   document.querySelectorAll("[data-back]").forEach(b=>b.addEventListener("click",()=>show("welcome-screen")));
+  setTimeout(()=>{if(!window.__AETHER_APP_READY__){const m=document.getElementById("signup-message");if(m)m.textContent="App services did not load. Check your internet connection, close the app completely, and reopen it.";const l=document.getElementById("login-message");if(l)l.textContent="App services did not load. Check your internet connection and reopen AETHER."; }},8000);
 })();
 </script>
 <script type="module" src="./app.js"></script></body></html>
