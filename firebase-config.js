@@ -1,8 +1,8 @@
 // COMMUNITY ONE / AETHER Firebase configuration.
-// Replace YOUR_FIREBASE_WEB_API_KEY with the Web API key from Firebase Console.
-// Do not put Firebase Admin SDK private keys or service-account files in this app.
+// Firebase Web API key supplied by the project owner.
+// Never place Firebase Admin SDK private keys or service-account credentials here.
 export const firebaseConfig = {
-  apiKey: "YOUR_FIREBASE_WEB_API_KEY",
+  apiKey: "DN23XzN45vaeqsDEPifvlziRCOt1",
   authDomain: "community-one-cd3cc.firebaseapp.com",
   projectId: "community-one-cd3cc",
   storageBucket: "community-one-cd3cc.firebasestorage.app",
