@@ -84,15 +84,27 @@ object FileAnalyzer {
         return try {
             ZipInputStream(data.inputStream()).use { zip ->
                 var e = zip.nextEntry
+                var truncated = false
                 while (e != null && names.size < 80 && total < 32L * 1024 * 1024) {
                     names += e.name.take(180)
                     val buf = ByteArray(8192)
-                    var n: Int
-                    while (zip.read(buf).also { n = it } > 0) total += n
+                    var entryBytes = 0L
+                    while (total < 32L * 1024 * 1024 && entryBytes < 4L * 1024 * 1024) {
+                        val n = zip.read(buf)
+                        if (n <= 0) break
+                        total += n
+                        entryBytes += n
+                    }
+                    if (entryBytes >= 4L * 1024 * 1024 || total >= 32L * 1024 * 1024) {
+                        truncated = true
+                        break
+                    }
                     e = zip.nextEntry
                 }
+                if (e != null) truncated = true
+                val suffix = if (truncated) "\nتم إيقاف الفحص عند حد الأمان." else ""
+                "\nمحتويات ZIP (حد أقصى 80 مدخلاً، 4MB لكل مدخل، و32MB إجمالاً):\n" + names.joinToString("\n") { "• $it" } + suffix
             }
-            "\nمحتويات ZIP (حد أقصى 80 مدخلاً و32MB مفكوكاً):\n" + names.joinToString("\n") { "• $it" }
         } catch (_: Exception) {
             "\nتعذر قراءة محتويات ZIP بأمان؛ قد تكون تالفة أو تستخدم ضغطاً غير مدعوم."
         }
