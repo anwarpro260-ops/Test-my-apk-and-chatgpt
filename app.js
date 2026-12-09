@@ -1,128 +1,25 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import {
-  getAuth,
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  updateProfile,
-  signOut,
-  onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { firebaseConfig } from "./firebase-config.js";
-
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-
-const screens = ["welcome-screen", "signup-screen", "login-screen", "home-screen"];
-const showScreen = (screenId) => {
-  screens.forEach(id => document.getElementById(id).classList.toggle("hidden", id !== screenId));
-};
-const message = (id, text, success = false) => {
-  const el = document.getElementById(id);
-  el.textContent = text;
-  el.classList.toggle("success", success);
-};
-const cleanUsername = (value) => value.trim().toLowerCase();
-const usernameToEmail = (username) => `${cleanUsername(username)}@aether.one`;
-const validUsername = (username) => /^[a-zA-Z0-9_.-]{3,20}$/.test(username);
-
-document.getElementById("show-signup").addEventListener("click", () => showScreen("signup-screen"));
-document.getElementById("show-login").addEventListener("click", () => showScreen("login-screen"));
-document.getElementById("signup-to-login").addEventListener("click", () => showScreen("login-screen"));
-document.getElementById("login-to-signup").addEventListener("click", () => showScreen("signup-screen"));
-document.querySelectorAll("[data-back]").forEach(button => button.addEventListener("click", () => showScreen("welcome-screen")));
-
-document.getElementById("signup-form").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const form = event.currentTarget;
-  const username = form.username.value.trim();
-  const password = form.password.value;
-  const confirmPassword = form.confirmPassword.value;
-  const submit = form.querySelector('button[type="submit"]');
-  message("signup-message", "");
-
-  if (!validUsername(username)) {
-    message("signup-message", "Use 3–20 characters: letters, numbers, dots, underscores or hyphens.");
-    return;
-  }
-  if (password.length < 6) {
-    message("signup-message", "Password must contain at least 6 characters.");
-    return;
-  }
-  if (password !== confirmPassword) {
-    message("signup-message", "The two passwords do not match.");
-    return;
-  }
-
-  submit.disabled = true;
-  submit.textContent = "Creating account...";
-  try {
-    const credential = await createUserWithEmailAndPassword(auth, usernameToEmail(username), password);
-    await updateProfile(credential.user, { displayName: username });
-    await signOut(auth);
-    form.reset();
-    document.getElementById("login-username").value = username;
-    message("login-message", "Account created. Log in with your username and password.", true);
-    showScreen("login-screen");
-  } catch (error) {
-    const text = error.code === "auth/email-already-in-use"
-      ? "This username is already taken. Choose another one."
-      : error.code === "auth/weak-password"
-        ? "Choose a stronger password."
-        : error.code === "auth/operation-not-allowed"
-          ? "Email/Password sign-in is not enabled in Firebase Authentication."
-          : error.code === "auth/invalid-api-key"
-            ? "Firebase API key is missing or incorrect. Check firebase-config.js."
-            : error.message;
-    message("signup-message", text);
-  } finally {
-    submit.disabled = false;
-    submit.textContent = "Create Account";
-  }
-});
-
-document.getElementById("login-form").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const form = event.currentTarget;
-  const username = form.username.value.trim();
-  const password = form.password.value;
-  const submit = form.querySelector('button[type="submit"]');
-  message("login-message", "");
-
-  if (!validUsername(username)) {
-    message("login-message", "Enter a valid username.");
-    return;
-  }
-  submit.disabled = true;
-  submit.textContent = "Logging in...";
-  try {
-    await signInWithEmailAndPassword(auth, usernameToEmail(username), password);
-  } catch (error) {
-    const text = error.code === "auth/invalid-credential" || error.code === "auth/wrong-password" || error.code === "auth/user-not-found"
-      ? "Username or password is incorrect."
-      : error.code === "auth/operation-not-allowed"
-        ? "Email/Password sign-in is not enabled in Firebase Authentication."
-        : error.message;
-    message("login-message", text);
-  } finally {
-    submit.disabled = false;
-    submit.textContent = "Log In";
-  }
-});
-
-document.getElementById("logout-button").addEventListener("click", async () => {
-  await signOut(auth);
-  showScreen("welcome-screen");
-});
-
-onAuthStateChanged(auth, (user) => {
-  if (user) {
-    document.getElementById("home-username").textContent = user.displayName || "Member";
-    showScreen("home-screen");
-  } else if (document.getElementById("home-screen").classList.contains("hidden") === false) {
-    showScreen("welcome-screen");
-  }
-});
-
-if (firebaseConfig.apiKey === "YOUR_FIREBASE_WEB_API_KEY") {
-  message("signup-message", "Setup needed: add your Firebase Web API key in firebase-config.js.");
-}
+import{initializeApp}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,updateProfile,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";import{firebaseConfig}from"./firebase-config.js";
+const auth=getAuth(initializeApp(firebaseConfig)), $=id=>document.getElementById(id);let user=null,chat="",board=Array(9).fill(""),turn="X",ended=false;
+const valid=s=>/^[a-zA-Z0-9_.-]{3,20}$/.test(s),norm=s=>s.trim().toLowerCase(),email=s=>norm(s)+"@aether.one",name=()=>user?.displayName||"Member",key=()=> "aether-demo-v1:"+user.uid;
+const data=()=>{try{return JSON.parse(localStorage.getItem(key())||'{"posts":[],"friends":[],"chats":{}}')}catch{return{posts:[],friends:[],chats:{}}}},save=d=>localStorage.setItem(key(),JSON.stringify(d));
+function screen(id){["welcome-screen","signup-screen","login-screen","app-screen"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function msg(id,t,ok=false){$(id).textContent=t;$(id).classList.toggle("success",ok)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("show-signup").onclick=()=>screen("signup-screen");$("show-login").onclick=()=>screen("login-screen");$("signup-to-login").onclick=()=>screen("login-screen");$("login-to-signup").onclick=()=>screen("signup-screen");document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>screen("welcome-screen"));
+$("signup-form").onsubmit=async e=>{e.preventDefault();let f=e.currentTarget,u=f.username.value.trim(),p=f.password.value,b=f.querySelector("button");msg("signup-message","");if(!valid(u))return msg("signup-message","Use 3–20 letters, numbers, dots, underscores or hyphens.");if(p.length<6)return msg("signup-message","Password must have at least 6 characters.");if(p!==f.confirmPassword.value)return msg("signup-message","Passwords do not match.");b.disabled=true;try{let c=await createUserWithEmailAndPassword(auth,email(u),p);await updateProfile(c.user,{displayName:u});await signOut(auth);f.reset();$("login-form").username.value=u;msg("login-message","Account created. Now log in.",true);screen("login-screen")}catch(x){msg("signup-message",x.code==="auth/email-already-in-use"?"Username already taken.":x.code==="auth/operation-not-allowed"?"Enable Email/Password in Firebase.":x.message)}finally{b.disabled=false}};
+$("login-form").onsubmit=async e=>{e.preventDefault();let f=e.currentTarget,u=f.username.value.trim();if(!valid(u))return msg("login-message","Enter a valid username.");try{await signInWithEmailAndPassword(auth,email(u),f.password.value)}catch(x){msg("login-message",x.code==="auth/invalid-credential"?"Username or password is incorrect.":x.message)}};
+async function logout(){await signOut(auth)}$("logout").onclick=logout;$("profile-logout").onclick=logout;
+function tab(t){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===t));document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("hidden",p.id!=="tab-"+t));if(t==="feed")feed();if(t==="friends")friends();if(t==="profile")profile()}
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+function feed(){let d=data();$("feed-list").innerHTML=d.posts.length?d.posts.slice().reverse().map(p=>'<article class="card"><b>'+esc(p.author)+'</b><small>'+new Date(p.at).toLocaleString()+'</small><p class="post">'+esc(p.text)+'</p></article>').join(""):'<article class="card muted center">No posts yet. Share the first one.</article>';$("post-count").textContent=d.posts.length}
+$("post-form").onsubmit=e=>{e.preventDefault();let f=e.currentTarget,d=data(),t=f.post.value.trim();if(!t)return;d.posts.push({author:name(),text:t,at:Date.now()});save(d);f.reset();feed()};
+function friends(){let d=data();$("friends-list").innerHTML=d.friends.length?d.friends.map(n=>'<article class="card friend"><b>'+esc(n)+'</b><button class="secondary small" data-chat="'+esc(n)+'">Message</button></article>').join(""):'<article class="card muted center">No demo friends added.</article>';document.querySelectorAll("[data-chat]").forEach(b=>b.onclick=()=>{tab("messages");openChat(b.dataset.chat)})}
+$("add-friend").onclick=()=>{let n=$("friend-name").value.trim(),d=data();if(!valid(n))return msg("friend-message","Enter a valid username.");if(norm(n)===norm(name()))return msg("friend-message","You cannot add yourself.");if(d.friends.some(x=>norm(x)===norm(n)))return msg("friend-message","Already added.");d.friends.push(n);save(d);$("friend-name").value="";msg("friend-message","Added to local demo list.",true);friends()};
+function openChat(n){chat=n;let d=data();d.chats[n]??=[];save(d);renderChat()}
+function renderChat(){let d=data(),arr=d.chats[chat]||[];$("chat-area").innerHTML='<b>'+esc(chat)+'</b><small>Local demo conversation</small><div id="messages" class="messages">'+(arr.map(m=>'<p class="'+(m.mine?"mine":"")+'">'+esc(m.text)+'<small>'+new Date(m.at).toLocaleTimeString()+'</small></p>').join("")||'<p class="muted center">Say hello.</p>')+'</div><form id="send-form" class="inline"><input name="text" placeholder="Write a message..." maxlength="500" required><button class="primary small">Send</button></form>';let box=$("messages");box.scrollTop=box.scrollHeight;$("send-form").onsubmit=e=>{e.preventDefault();let t=e.currentTarget.text.value.trim();if(!t)return;let x=data();(x.chats[chat]??=[]).push({text:t,mine:true,at:Date.now()});save(x);renderChat()}}
+$("open-chat").onclick=()=>{let n=$("chat-name").value.trim();if(!valid(n))return alert("Enter a valid username.");openChat(n);$("chat-name").value=""};
+function profile(){let d=data();$("profile-name").textContent=name();$("profile-avatar").textContent=name()[0].toUpperCase();$("post-count").textContent=d.posts.length;$("friend-count").textContent=d.friends.length}
+function winner(){for(let[a,b,c]of[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]])if(board[a]&&board[a]===board[b]&&board[a]===board[c])return board[a];return board.every(Boolean)?"draw":null}
+function game(){let w=winner();if(w)ended=true;$("game-area").innerHTML='<b>'+(w?(w==="draw"?"Draw!":w+" wins!"):"Turn: "+turn)+'</b><div class="grid">'+board.map((v,i)=>'<button data-cell="'+i+'" '+(v||ended?"disabled":"")+'>'+v+'</button>').join("")+'</div><button id="reset" class="secondary small">New game</button><small>Two turns on this device only; online play is not connected.</small>';document.querySelectorAll("[data-cell]").forEach(b=>b.onclick=()=>{let i=+b.dataset.cell;if(board[i]||ended)return;board[i]=turn;turn=turn==="X"?"O":"X";game()});$("reset").onclick=startGame}
+function startGame(){board=Array(9).fill("");turn="X";ended=false;game()}$("tic").onclick=startGame;
+onAuthStateChanged(auth,u=>{user=u;if(u){$("home-username").textContent=name();profile();feed();tab("feed");screen("app-screen")}else screen("welcome-screen")});
