@@ -1,8 +1,0 @@
-{
-  "appId": "com.communityone.aether",
-  "appName": "AETHER",
-  "webDir": "www",
-  "server": {
-    "androidScheme": "https"
-  }
-}
