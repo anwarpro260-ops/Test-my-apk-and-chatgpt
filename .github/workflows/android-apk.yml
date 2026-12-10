@@ -9,9 +9,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: decryptor-ai
+      - name: Download source archive
+        run: |
+          curl -fsSL https://api.github.com/repos/anwarpro260-ops/Test-my-apk-and-chatgpt/tarball/decryptor-ai | tar -xz --strip-components=1
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
